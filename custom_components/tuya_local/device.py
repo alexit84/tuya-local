@@ -130,7 +130,10 @@ class TuyaLocalDevice(object):
         # on the other hand, protocol 3.4 devices send encrypted null ACKs that
         # often get mixed in, so we need to retry a couple of times before resorting
         # to recovery measures that seem to make things worse.
-        self._api.set_socketRetryLimit(2)
+        # FORK: upstream raised this to 2 in 14084c8d (issue #5136), but for the
+        # Parkside PMRC 250 Ai (3.4 sub-device behind a BLE gateway) the extra
+        # retry regresses the connection to error 900. Keep it at 1 here.
+        self._api.set_socketRetryLimit(1)
         if self._api.parent:
             # Retries cause problems for other children of the parent device
             self._api.parent.set_socketRetryLimit(1)
